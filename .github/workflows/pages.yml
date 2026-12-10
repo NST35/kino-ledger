@@ -25,10 +25,16 @@ jobs:
         uses: actions/checkout@v6
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Unpack versioned website source
+        run: |
+          mkdir -p _site
+          unzip -q SOURCE-ARCHIVE-v2.0.0.zip -d _site
+          test -s _site/index.html
+          test -s _site/manifest.webmanifest
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: _site
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
