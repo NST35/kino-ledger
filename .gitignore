@@ -1,0 +1,23 @@
+# Operating system / editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local exports and private account data (never publish these)
+backups/
+exports/
+private-data/
+*_完整備份_*.json
+*_backup_*.json
+*_transactions_*.csv
+
+# Local logs and databases
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*_交易_*.csv
+*_交易紀錄_*.csv
