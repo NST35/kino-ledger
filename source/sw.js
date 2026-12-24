@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kino-ledger-v2.1.2-pages-20261224';
+const CACHE_NAME = 'kino-ledger-v2.1.3-pages-20261224';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './favicon-32.png', './apple-touch-icon.png',
   './icon-192.webp', './icon-512.webp', './icon-192-maskable.webp', './icon-512-maskable.webp',

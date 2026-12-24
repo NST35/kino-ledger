@@ -53,6 +53,8 @@
 @media(max-width:760px){:root{--sidebar:0px}.sidebar{display:none}.main{margin:0;padding:16px 14px calc(94px + env(safe-area-inset-bottom));}.topbar{margin-bottom:22px}.mobile-brand{display:flex;align-items:center;gap:9px}.mobile-brand .brand-mark{width:37px;height:37px;border-radius:12px}.mobile-brand .brand-name{font-size:16px}.mobile-brand .brand-sub{font-size:8px}.crumb{display:none}.top-actions{gap:6px}.top-actions .soft-btn{display:none}.icon-btn{width:38px;height:38px}.page-head{align-items:flex-start;flex-direction:column;gap:11px;margin-bottom:16px}.page-head.with-month{flex-direction:row;align-items:flex-end}.page-head h1{font-size:27px}.month-control{width:auto}.summary-grid{grid-template-columns:1fr 1fr;gap:9px}.balance-card{grid-column:1/-1;min-height:126px;padding:18px}.mini-card{padding:14px;min-height:116px}.mini-value{font-size:21px}.goal-preview{padding:16px;grid-template-columns:1fr auto}.goal-big{font-size:21px}.recent-row{grid-template-columns:1fr auto;gap:3px 8px;padding:12px 14px}.recent-date{grid-column:1;grid-row:1}.recent-name-wrap{grid-column:1;grid-row:2}.recent-row .amount{grid-column:2;grid-row:1/3}.recent-row .recent-actions{display:none}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}.toolbar .control{min-width:0}.toolbar .control input[type=date]{width:100%}.toolbar .control select{width:100%;max-width:none}.record{grid-template-columns:1fr auto;gap:4px 8px;padding:13px 14px}.record-date{grid-column:1;grid-row:1;font-size:10px}.record-title-wrap{grid-column:1;grid-row:2}.record-title{font-size:13px}.record-sub{display:block}.record .pill,.record .type{display:none}.record .amount{grid-column:2;grid-row:1/3;font-size:15px}.record-actions{grid-column:1/-1;justify-content:flex-end;margin-top:3px}.record-actions button{width:34px;height:30px}.chart-grid{grid-template-columns:1fr;gap:10px}.chart-card:first-child{grid-column:auto}.chart-card{padding:16px}.bar-chart{height:195px}.donut-wrap{min-height:155px}.analysis-lower{grid-template-columns:1fr}.entry-wrap{margin:0}.entry-card{padding:17px}.entry-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.entry-actions{flex-direction:column-reverse}.entry-actions .right{width:100%}.entry-actions .right button{flex:1}.entry-actions>.back-link{align-self:flex-start}.settings-grid{grid-template-columns:1fr}.backup-banner{align-items:flex-start}.backup-banner p{font-size:10px}.banner-actions{flex-direction:column;align-items:stretch}.mobile-nav{position:fixed;display:grid;grid-template-columns:1fr 1fr 1.12fr 1fr 1fr;align-items:end;left:0;right:0;bottom:0;z-index:20;padding:8px 9px calc(8px + env(safe-area-inset-bottom));background:#fffdf8ed;border-top:1px solid var(--line);backdrop-filter:blur(14px)}.mobile-nav button{border:0;background:transparent;color:#8f8071;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;padding:2px 0}.mobile-nav button svg{width:19px;height:19px}.mobile-nav button.active{color:var(--brown);font-weight:800}.mobile-nav .quick-nav{width:62px;height:62px;min-width:62px;min-height:62px;border-radius:50%;background:transparent;color:transparent;justify-self:center;margin-top:-29px;padding:0;box-shadow:none;overflow:visible}.mobile-nav .quick-nav img{width:62px;height:62px;object-fit:contain;display:block;filter:drop-shadow(0 5px 8px rgba(64,45,31,.16))}.mobile-nav .quick-nav span{display:none}.backup-banner{margin-bottom:14px}.trend-row{grid-template-columns:74px 1fr auto}}
 @media(max-width:380px){.main{padding-left:11px;padding-right:11px}.mini-card{padding:11px}.mini-value{font-size:18px}.page-head.with-month{gap:5px}.month-control{padding:7px}.month-control input{min-width:100px;width:102px}.donut{width:112px;height:112px}.donut:after{inset:24px}.legend-row{font-size:9px}.backup-banner{gap:7px}.banner-actions button{padding:5px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.category-row .sort-controls{display:flex;gap:3px;flex:none}.sort-controls button{width:34px;height:38px;border:1px solid #e4d8c8;border-radius:8px;background:#fffaf1;color:var(--brown);font-size:18px;line-height:1;touch-action:manipulation}.sort-controls button:disabled{opacity:.3}.category-drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.category-list.is-dragging{user-select:none;-webkit-user-select:none}.category-actions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.category-row{flex-wrap:wrap;gap:6px}.category-drag{width:36px;height:42px}.category-row .sort-controls{order:2}.category-actions{margin-left:auto}.sort-controls button{width:38px;height:42px}}
 </style>
 </head>
 <body>
@@ -419,7 +421,7 @@ async function deleteRecord(id){let r=records.find(x=>x.id===id);if(!r)return;if
 async function saveGoal(){let n=Number($('goalAmountInput').value);if(!Number.isFinite(n)||n<=0){showToast('請輸入大於 0 的目標金額');return}settings.goal=Math.round(n);await putSetting('goal',settings.goal);refreshAll();showToast('存款目標已更新')}
 async function saveOpening(){let amount=Number($('openingBalance').value),date=$('openingDate').value;if(!Number.isFinite(amount)||!date){showToast('請輸入期初金額與起算日期');return}settings.openingBalance=Math.round(amount);settings.openingDate=date;await Promise.all([putSetting('openingBalance',settings.openingBalance),putSetting('openingDate',date)]);refreshAll();showToast('期初存款設定已儲存')}
 function renderSettings(){let p=settings.backupPrefs;$('backupEnabled').checked=!!p.enabled;$('backupInterval').value=String(p.intervalDays||30);$('lastBackupDate').textContent=p.lastBackupAt?new Date(p.lastBackupAt).toLocaleString('zh-TW'):'尚未建立完整備份';$('lastBackupInfo').textContent=p.lastBackupAt?`上次完整備份：${new Date(p.lastBackupAt).toLocaleString('zh-TW')}`:'尚未建立完整備份；建議先匯出一份 JSON。';renderCategories()}
-function renderCategories(){let list=settings.categories[categoryKind];$('categoryList').innerHTML=list.length?list.map(c=>{let used=records.filter(r=>r.type===categoryKind&&r.category===c).length;return `<div class="category-row" data-category="${esc(c)}"><button type="button" class="category-drag" data-cat-drag="${esc(c)}" title="按住拖曳改變排序" aria-label="拖曳調整${esc(c)}排序"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.25"/><circle cx="11" cy="3" r="1.25"/><circle cx="5" cy="8" r="1.25"/><circle cx="11" cy="8" r="1.25"/><circle cx="5" cy="13" r="1.25"/><circle cx="11" cy="13" r="1.25"/></svg></button><div style="flex:1;min-width:0"><div class="category-name">${esc(c)}</div><div class="category-kind">${categoryKind==='income'?'收入':'支出'}類別 · ${used} 筆紀錄</div></div><div class="category-actions"><button type="button" data-cat-edit="${esc(c)}">重新命名</button><button type="button" data-cat-delete="${esc(c)}">刪除</button></div></div>`}).join(''):'<div class="empty" style="padding:15px">尚未建立類別</div>'}
+function renderCategories(){let list=settings.categories[categoryKind];$('categoryList').innerHTML=list.length?list.map(c=>{let used=records.filter(r=>r.type===categoryKind&&r.category===c).length;return `<div class="category-row" data-category="${esc(c)}"><button type="button" class="category-drag" data-cat-drag="${esc(c)}" title="按住拖曳改變排序" aria-label="拖曳調整${esc(c)}排序"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.25"/><circle cx="11" cy="3" r="1.25"/><circle cx="5" cy="8" r="1.25"/><circle cx="11" cy="8" r="1.25"/><circle cx="5" cy="13" r="1.25"/><circle cx="11" cy="13" r="1.25"/></svg></button><div style="flex:1;min-width:0"><div class="category-name">${esc(c)}</div><div class="category-kind">${categoryKind==='income'?'收入':'支出'}類別 · ${used} 筆紀錄</div></div><div class="sort-controls"><button type="button" data-cat-up="${esc(c)}" aria-label="向上移動 ${esc(c)}" ${list.indexOf(c)===0?'disabled':''}>↑</button><button type="button" data-cat-down="${esc(c)}" aria-label="向下移動 ${esc(c)}" ${list.indexOf(c)===list.length-1?'disabled':''}>↓</button></div><div class="category-actions"><button type="button" data-cat-edit="${esc(c)}">重新命名</button><button type="button" data-cat-delete="${esc(c)}">刪除</button></div></div>`}).join(''):'<div class="empty" style="padding:15px">尚未建立類別</div>'}
 async function addCategory(){let name=$('newCategoryName').value.trim();if(!name){showToast('請輸入類別名稱');return}if(settings.categories[categoryKind].some(c=>c.toLowerCase()===name.toLowerCase())){showToast('這個類別已經存在');return}settings.categories[categoryKind].push(name);await putSetting('categories',settings.categories);$('newCategoryName').value='';refreshAll();showToast('已新增類別')}
 async function renameCategory(oldName){let next=prompt(`請輸入「${oldName}」的新名稱`,oldName);if(next===null)return;next=next.trim();if(!next||next===oldName)return;if(settings.categories[categoryKind].some(c=>c.toLowerCase()===next.toLowerCase())){showToast('這個類別名稱已存在');return}let affected=records.filter(r=>r.type===categoryKind&&r.category===oldName);settings.categories[categoryKind]=settings.categories[categoryKind].map(c=>c===oldName?next:c);try{if(affected.length){let now=new Date().toISOString();await batchPut(affected.map(r=>({...r,category:next,updatedAt:now})))}await putSetting('categories',settings.categories);records=await getAll();refreshAll();showToast(`已重新命名，並更新 ${affected.length} 筆紀錄`)}catch(e){showToast('類別更新失敗')}}
 async function removeCategory(name){let affected=records.filter(r=>r.type===categoryKind&&r.category===name),remaining=settings.categories[categoryKind].filter(c=>c!==name);if(!remaining.length){showToast('每種收支至少需保留一個類別');return}let target='';if(affected.length){let answer=prompt('「'+name+'」目前有 '+affected.length+' 筆交易使用。請輸入要轉移到的既有類別：\n'+remaining.join('、'),remaining[0]);if(answer===null)return;target=remaining.find(c=>c.toLocaleLowerCase()===answer.trim().toLocaleLowerCase());if(!target){showToast('請輸入清單中的既有類別名稱');return}if(!confirm('刪除「'+name+'」，並將 '+affected.length+' 筆交易移至「'+target+'」？'))return}else if(!confirm('確定刪除「'+name+'」類別嗎？'))return;try{if(affected.length){let now=new Date().toISOString();await batchPut(affected.map(r=>({...r,category:target,updatedAt:now})))}let nextCategories={...settings.categories,[categoryKind]:remaining};await putSetting('categories',nextCategories);settings.categories=nextCategories;records=await getAll();refreshAll();showToast(affected.length?'類別已刪除，並轉移 '+affected.length+' 筆交易':'類別已刪除')}catch(e){console.error(e);showToast('刪除類別失敗，請重新整理後再試')}}
@@ -437,6 +439,7 @@ async function snoozeBackup(){settings.backupPrefs.snoozedUntil=new Date(Date.no
 async function saveBackupPrefs(){settings.backupPrefs.enabled=$('backupEnabled').checked;settings.backupPrefs.intervalDays=Number($('backupInterval').value)||30;await putSetting('backupPrefs',settings.backupPrefs);refreshAll();showToast('備份提醒設定已儲存')}
 function jumpToLedger(ym,type,category){$('searchInput').value='';$('categoryFilter').value=category||'';$('sortFilter').value='new';$('fromDate').value=`${ym}-01`;$('toDate').value=`${ym}-31`;ledgerType=type||'all';document.querySelectorAll('[data-type-filter]').forEach(b=>b.classList.toggle('active',b.dataset.typeFilter===ledgerType));setView('ledger')}
 
+let categoryTouchId=null;
 let draggedCategoryRow=null,categoryDragStartOrder=null,lastDragOverRow=null,categoryDragKind=null,categoryDragPointerId=null;
 async function persistCategoryOrder(previousOrder,kind=categoryKind){
  const rows=Array.from($('categoryList').querySelectorAll('.category-row'));
@@ -480,7 +483,7 @@ function bindCategorySorting(){
  const list=$('categoryList');
  list.addEventListener('pointerdown',event=>{
   const handle=event.target.closest('[data-cat-drag]');
-  if(!handle||draggedCategoryRow||event.isPrimary===false||(event.pointerType==='mouse'&&event.button!==0))return;
+  if(event.pointerType==='touch'||!handle||draggedCategoryRow||event.isPrimary===false||(event.pointerType==='mouse'&&event.button!==0))return;
   const row=handle.closest('.category-row');
   if(!row)return;
   event.preventDefault();
@@ -494,31 +497,70 @@ function bindCategorySorting(){
    try{handle.setPointerCapture(event.pointerId)}catch(ignore){}
   }
  });
- list.addEventListener('pointermove',event=>{
-  if(!draggedCategoryRow||event.pointerId!==categoryDragPointerId)return;
-  event.preventDefault();
-  const target=findCategoryUnderPointer(event.clientX,event.clientY);
+ const move=(x,y)=>{
+  if(!draggedCategoryRow)return;
+  const target=findCategoryUnderPointer(x,y);
   if(!target)return;
   if(lastDragOverRow&&lastDragOverRow!==target)lastDragOverRow.classList.remove('drag-over');
   lastDragOverRow=target;
   target.classList.add('drag-over');
   const rect=target.getBoundingClientRect();
-  const insertBefore=event.clientY<rect.top+rect.height/2;
+  const insertBefore=y<rect.top+rect.height/2;
   const reference=insertBefore?target:target.nextElementSibling;
   if(reference!==draggedCategoryRow&&draggedCategoryRow.nextElementSibling!==reference){
    list.insertBefore(draggedCategoryRow,reference||null);
   }
+ };
+ list.addEventListener('pointermove',event=>{
+  if(!draggedCategoryRow||event.pointerId!==categoryDragPointerId)return;
+  event.preventDefault();move(event.clientX,event.clientY);
  });
  const finish=async(commit=true)=>{
   if(!draggedCategoryRow)return;
   const previous=categoryDragStartOrder||[];
   const kind=categoryDragKind||categoryKind;
   clearCategoryDrag();
+  categoryTouchId=null;
   categoryDragStartOrder=null;
   categoryDragKind=null;
   if(commit)await persistCategoryOrder(previous,kind);
   else renderCategories();
  };
+ list.addEventListener('touchstart',event=>{
+  const handle=event.target.closest('[data-cat-drag]');
+  if(!handle||draggedCategoryRow||event.touches.length!==1)return;
+  const touch=event.changedTouches[0];
+  if(!touch)return;
+  event.preventDefault();
+  categoryTouchId=touch.identifier;
+  categoryDragStartOrder=(settings.categories[categoryKind]||[]).slice();
+  categoryDragKind=categoryKind;
+  draggedCategoryRow=handle.closest('.category-row');
+  draggedCategoryRow.classList.add('dragging');
+  list.classList.add('is-dragging');
+ },{passive:false});
+ list.addEventListener('touchmove',event=>{
+  if(categoryTouchId===null||!draggedCategoryRow)return;
+  const touch=Array.from(event.changedTouches).find(t=>t.identifier===categoryTouchId);
+  if(!touch)return;
+  event.preventDefault();move(touch.clientX,touch.clientY);
+ },{passive:false});
+ list.addEventListener('touchend',event=>{
+  if(categoryTouchId!==null&&Array.from(event.changedTouches).some(t=>t.identifier===categoryTouchId))finish(true);
+ });
+ list.addEventListener('touchcancel',event=>{
+  if(categoryTouchId!==null&&Array.from(event.changedTouches).some(t=>t.identifier===categoryTouchId))finish(false);
+ });
+ list.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-cat-up],[data-cat-down]');
+  if(!button||draggedCategoryRow)return;
+  const row=button.closest('.category-row');
+  const before=(settings.categories[categoryKind]||[]).slice();
+  if(button.hasAttribute('data-cat-up')&&row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);
+  else if(button.hasAttribute('data-cat-down')&&row.nextElementSibling)list.insertBefore(row.nextElementSibling,row);
+  else return;
+  await persistCategoryOrder(before,categoryKind);
+ });
  list.addEventListener('pointerup',event=>{
   if(event.pointerId===categoryDragPointerId)finish(true);
  });
