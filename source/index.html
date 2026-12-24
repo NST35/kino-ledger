@@ -38,7 +38,7 @@
 
 .category-sort-hint{margin-top:9px;color:#968779;font-size:10px;line-height:1.5}
 .category-row{min-height:46px;border:1px solid transparent;transition:background .14s,border-color .14s,opacity .14s,transform .14s}
-.category-row.dragging{opacity:.55;background:#eee5d8;border:1px dashed var(--brown);transform:scale(.99)}
+.category-row.dragging{opacity:.55;background:#eee5d8;border:1px dashed var(--brown);transform:scale(.99);pointer-events:none}
 .category-row.drag-over{border-color:var(--chrys);background:#fbf2dd}
 .category-drag{width:30px;height:32px;display:grid;place-items:center;flex:none;border:0;border-radius:8px;background:transparent;color:#a39280;cursor:grab;touch-action:none;user-select:none}
 .category-drag:hover{background:#eee5d8;color:var(--brown)}
@@ -437,19 +437,21 @@ async function snoozeBackup(){settings.backupPrefs.snoozedUntil=new Date(Date.no
 async function saveBackupPrefs(){settings.backupPrefs.enabled=$('backupEnabled').checked;settings.backupPrefs.intervalDays=Number($('backupInterval').value)||30;await putSetting('backupPrefs',settings.backupPrefs);refreshAll();showToast('備份提醒設定已儲存')}
 function jumpToLedger(ym,type,category){$('searchInput').value='';$('categoryFilter').value=category||'';$('sortFilter').value='new';$('fromDate').value=`${ym}-01`;$('toDate').value=`${ym}-31`;ledgerType=type||'all';document.querySelectorAll('[data-type-filter]').forEach(b=>b.classList.toggle('active',b.dataset.typeFilter===ledgerType));setView('ledger')}
 
-let draggedCategoryRow=null,categoryDragStartOrder=null,lastDragOverRow=null;
+let draggedCategoryRow=null,categoryDragStartOrder=null,lastDragOverRow=null,categoryDragKind=null,categoryDragPointerId=null;
 async function persistCategoryOrder(previousOrder,kind=categoryKind){
- const nextOrder=Array.from($('categoryList').querySelectorAll('.category-row')).map(row=>row.dataset.category);
- if(nextOrder.length!==settings.categories[kind].length)return;
+ const rows=Array.from($('categoryList').querySelectorAll('.category-row'));
+ const nextOrder=rows.map(row=>row.dataset.category);
+ const currentOrder=settings.categories[kind]||[];
+ const valid=nextOrder.length===currentOrder.length&&new Set(nextOrder).size===nextOrder.length&&nextOrder.every(name=>currentOrder.includes(name));
+ if(!valid){renderCategories();showToast('排序未完成，已還原原本順序');return}
  if(nextOrder.join('\u0000')===previousOrder.join('\u0000'))return;
- const oldCategories=settings.categories[kind].slice();
- settings.categories={...settings.categories,[kind]:nextOrder};
+ const nextCategories={...settings.categories,[kind]:nextOrder};
  try{
-  await putSetting('categories',settings.categories);
+  await putSetting('categories',nextCategories);
+  settings.categories=nextCategories;
   renderCategories();
   showToast('類別順序已儲存');
  }catch(error){
-  settings.categories={...settings.categories,[kind]:oldCategories};
   renderCategories();
   showToast('排序儲存失敗，已還原原本順序');
  }
@@ -460,48 +462,78 @@ function clearCategoryDrag(){
  $('categoryList').classList.remove('is-dragging');
  draggedCategoryRow=null;
  lastDragOverRow=null;
+ categoryDragPointerId=null;
+}
+function findCategoryUnderPointer(x,y){
+ const list=$('categoryList');
+ if(typeof document.elementsFromPoint==='function'){
+  for(const element of document.elementsFromPoint(x,y)){
+   const row=element.closest?.('.category-row');
+   if(row&&row!==draggedCategoryRow&&list.contains(row))return row;
+  }
+  return null;
+ }
+ const row=document.elementFromPoint(x,y)?.closest('.category-row');
+ return row&&row!==draggedCategoryRow&&list.contains(row)?row:null;
 }
 function bindCategorySorting(){
  const list=$('categoryList');
  list.addEventListener('pointerdown',event=>{
   const handle=event.target.closest('[data-cat-drag]');
-  if(!handle)return;
+  if(!handle||draggedCategoryRow||event.isPrimary===false||(event.pointerType==='mouse'&&event.button!==0))return;
   const row=handle.closest('.category-row');
   if(!row)return;
   event.preventDefault();
-  categoryDragStartOrder=settings.categories[categoryKind].slice();
+  categoryDragStartOrder=(settings.categories[categoryKind]||[]).slice();
+  categoryDragKind=categoryKind;
+  categoryDragPointerId=event.pointerId;
   draggedCategoryRow=row;
   row.classList.add('dragging');
   list.classList.add('is-dragging');
-  try{handle.setPointerCapture(event.pointerId)}catch(error){}
+  try{list.setPointerCapture(event.pointerId)}catch(error){
+   try{handle.setPointerCapture(event.pointerId)}catch(ignore){}
+  }
  });
  list.addEventListener('pointermove',event=>{
-  if(!draggedCategoryRow)return;
-  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.category-row');
-  if(!target||target===draggedCategoryRow)return;
-  if(lastDragOverRow)lastDragOverRow.classList.remove('drag-over');
+  if(!draggedCategoryRow||event.pointerId!==categoryDragPointerId)return;
+  event.preventDefault();
+  const target=findCategoryUnderPointer(event.clientX,event.clientY);
+  if(!target)return;
+  if(lastDragOverRow&&lastDragOverRow!==target)lastDragOverRow.classList.remove('drag-over');
   lastDragOverRow=target;
   target.classList.add('drag-over');
   const rect=target.getBoundingClientRect();
   const insertBefore=event.clientY<rect.top+rect.height/2;
-  list.insertBefore(draggedCategoryRow,insertBefore?target:target.nextSibling);
+  const reference=insertBefore?target:target.nextElementSibling;
+  if(reference!==draggedCategoryRow&&draggedCategoryRow.nextElementSibling!==reference){
+   list.insertBefore(draggedCategoryRow,reference||null);
+  }
  });
- const finish=async()=>{
+ const finish=async(commit=true)=>{
   if(!draggedCategoryRow)return;
-  const previous=categoryDragStartOrder||settings.categories[categoryKind].slice();
+  const previous=categoryDragStartOrder||[];
+  const kind=categoryDragKind||categoryKind;
   clearCategoryDrag();
   categoryDragStartOrder=null;
-  await persistCategoryOrder(previous);
+  categoryDragKind=null;
+  if(commit)await persistCategoryOrder(previous,kind);
+  else renderCategories();
  };
- list.addEventListener('pointerup',finish);
- list.addEventListener('pointercancel',finish);
- list.addEventListener('lostpointercapture',()=>{if(draggedCategoryRow)finish()});
+ list.addEventListener('pointerup',event=>{
+  if(event.pointerId===categoryDragPointerId)finish(true);
+ });
+ list.addEventListener('pointercancel',event=>{
+  if(event.pointerId===categoryDragPointerId)finish(false);
+ });
+ list.addEventListener('lostpointercapture',event=>{
+  if(draggedCategoryRow&&event.pointerId===categoryDragPointerId)finish(true);
+ });
  list.addEventListener('keydown',async event=>{
   const handle=event.target.closest('[data-cat-drag]');
   if(!handle)return;
   const row=handle.closest('.category-row');
   if(!row)return;
-  const before=settings.categories[categoryKind].slice();
+  const before=(settings.categories[categoryKind]||[]).slice();
   if(event.key==='ArrowUp'&&row.previousElementSibling){
    event.preventDefault();
    list.insertBefore(row,row.previousElementSibling);
@@ -509,9 +541,9 @@ function bindCategorySorting(){
    event.preventDefault();
    list.insertBefore(row.nextElementSibling,row);
   }else return;
-  await persistCategoryOrder(before);
+  await persistCategoryOrder(before,categoryKind);
   const name=row.dataset.category;
-  list.querySelector('[data-cat-drag="'+CSS.escape(name)+'"]')?.focus();
+  Array.from(list.querySelectorAll('[data-cat-drag]')).find(button=>button.dataset.catDrag===name)?.focus();
  });
 }
 
