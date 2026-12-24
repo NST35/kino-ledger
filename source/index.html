@@ -28,7 +28,7 @@
 @keyframes voicePulse{50%{box-shadow:0 0 0 5px #b9756826}}
 .voice-transcript-wrap{margin-top:13px}
 .voice-transcript-wrap label{display:block;margin-bottom:6px;color:var(--muted);font-size:10px;font-weight:750}
-.voice-transcript-wrap textarea{display:block;width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fffefa;color:var(--ink);font:12px/1.6 inherit}
+.voice-transcript-wrap textarea{display:block;width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fffefa;color:var(--ink);font-family:inherit;font-size:12px;line-height:1.6}
 .voice-transcript-wrap textarea:focus{outline:3px solid rgba(214,163,45,.25);border-color:var(--brownSoft)}
 .voice-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
 .voice-bottom span{font-size:10px;color:var(--muted)}
@@ -228,7 +228,7 @@ const VOICE_CATEGORY_HINTS={
   {category:'居家',words:['房租','水費','電費','瓦斯','水電','管理費','家具','家電','清潔','修繕']},
   {category:'購物',words:['蝦皮','momo','網購','衣服','鞋子','包包','百貨','購物','日用品','全聯','家樂福']},
   {category:'娛樂',words:['電影','遊戲','展覽','演唱會','ktv','音樂','休閒','門票']},
-  {category:'醫療',words:['醫院','診所','藥局','藥品','掛號','看診','醫療','牙醫','健檢']},
+  {category:'醫療',words:['醫院','診所','藥局','藥品','掛號','看診','看醫生','醫療','牙醫','看牙','健檢']},
   {category:'學習',words:['課程','書籍','學費','補習','教材','學習','考試']},
   {category:'旅遊',words:['飯店','住宿','機票','民宿','景點','旅遊','出國']}
  ]
@@ -314,7 +314,7 @@ function parseVoiceTransaction(raw){
  let item=text.replace(amountData.token,' ');
  item=item.replace(/(?:新臺幣|新台幣|台幣|NTD|NT\$|\$)/gi,' ');
  item=item.replace(/(?:今天|昨天|前天|明天|剛剛|剛才|稍早|我剛剛|請幫我|幫我|記一筆|記帳|新增一筆|一筆)/g,' ');
- item=item.replace(/(?:花了|花費|花|消費|買了|買|購買|購入|付款|支付|付了|付|刷卡|刷了|搭乘|搭了|搭|坐了|坐|繳了|繳|收到|收取|入帳|進帳|賺了|賺|領到|領了|領|賣出|賣了|賣|退費|退款|支出|收入)/g,' ');
+ item=item.replace(/(?:花了|花費|花|消費|買了|買|購買|購入|付款|支付|付了|付|刷卡|刷了|吃|喝|搭乘|搭了|搭|坐了|坐|繳了|繳|收到|收取|入帳|進帳|賺了|賺|領到|領了|領|賣出|賣了|賣|退費|退款|支出|收入)/g,' ');
  item=item.replace(/(?:元|塊錢|塊|圓)/g,' ');
  item=item.replace(/[，。,.!?！？、]/g,' ').replace(/\s+/g,' ').trim();
  if(!item)item='語音記帳';
